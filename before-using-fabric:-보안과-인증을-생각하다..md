@@ -12,15 +12,61 @@ ssh 기반 시스템 자동화 도구인 fabric을 사용하자면 ssh 인증이
 
 여러 시나리오를 통해 차근차근 보자. 
 패스워드를 저장하지 않고 그때 그때 실행할때 사용한다.
+
 ~~~
 cat fabfile.py
 #!/bin/python
-
+env.user='sshuser'
 env.password = prompt('PASSWORD:')
 def uptime():
 	run('uptime')
-~~~
-위의 코드를 원격에 있는 호스트 lab.cloudv.kr에 실행해보자.
-~~~
+
 # fab -H lab.cloudv.kr uptime
 ~~~
+
+
+~~~
+echo 'sshuser ALL=NOPASSWD:ALL' >> /etc/sudoers
+~~~
+
+
+
+ssh key를 rsa 알고리즘으로 생성한다. 
+여러 prompt가 뜬지만, 엔터만 치고 넘어간다.
+~~~
+$ ssh-keygen -t rsa -b 4096
+~~~
+
+사설키(id_rsa)와 공인키(id_rsa.pub) 가 각각 생성되었다. 
+
+~~~
+~/.ssh/id_rsa 
+~/.ssh/id_rsa.pub 
+~~~
+
+원격서버의 authorized_keys 파일에 공개키를 추가하자.
+
+~~~
+~/.ssh/id_rsa.pub  ~/.ssh/authorized_keys
+~~~
+
+~~~
+#!/usr/bin/python
+
+env.user='sshuser'
+# env.use_ssh_config = True
+env.key_filename = "~/.ssh/id_rsa"
+
+
+def uptime():
+	run('uptime')
+
+
+~~~
+
+다시 실행하면 
+
+~~~
+fab -H lab.cloudv.kr uptime
+~~~
+
