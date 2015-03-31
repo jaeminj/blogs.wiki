@@ -19,7 +19,7 @@ cat fabfile.py
 env.user='sshuser'
 env.password = prompt('PASSWORD:')
 def uptime():
-	run('uptime')
+	sudo('uptime')
 
 # fab -H lab.cloudv.kr uptime
 ~~~
@@ -59,7 +59,7 @@ env.key_filename = "~/.ssh/id_rsa"
 
 
 def uptime():
-	run('uptime')
+	sudo('uptime')
 
 
 ~~~
